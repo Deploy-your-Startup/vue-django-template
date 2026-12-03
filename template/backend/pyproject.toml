@@ -5,7 +5,7 @@ description = ""
 requires-python = "~=3.14.0"
 dependencies = [
     "dj-database-url>=3.1.2,<4",
-    "sentry-sdk>=2.75.0,<3",
+    "sentry-sdk>=3.0.2,<4",
     "websockets~=17.4",
     "redis>=8.1.0,<9",
     "async-timeout>=5.0.1,<6",
