@@ -4,6 +4,10 @@ export default defineConfig({
   testDir: "./privacy-tests",
   outputDir: "privacy-test-results",
   workers: 1,
+  reporter: [
+    ["list"],
+    ["junit", { outputFile: "privacy-test-results/junit.xml" }],
+  ],
   timeout: 30000,
   use: { ...devices["Desktop Chrome"] },
   projects: states.map((state, index) => ({

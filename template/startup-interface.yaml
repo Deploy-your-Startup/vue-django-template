@@ -5,29 +5,39 @@ resources:
   product.context:
     path: docs/product.md
 actions:
-  setup.frontend:
-    argv: [./frontend/make.sh, setup_local]
+  setup.tools:
+    argv: [mise, install]
   setup.backend:
-    argv: [./backend/make.sh, setup_local]
-  setup.browser-tests:
-    argv: [npm, ci, --prefix, e2e_tests]
+    argv: [mise, exec, --, ./backend/make.sh, setup_local]
+  setup.frontend:
+    argv: [mise, exec, --, ./frontend/make.sh, setup_local]
+  setup.e2e:
+    argv: [mise, exec, --, npm, ci, --prefix, e2e_tests]
   setup.chromium:
-    argv: [npm, exec, --prefix, e2e_tests, --, playwright, install, --with-deps, chromium]
+    argv: [mise, exec, --, npm, exec, --prefix, e2e_tests, --, playwright, install, --with-deps, chromium]
   checks.agent-instructions:
     argv: [python3, tests/test_agent_links_integration.py]
   checks.backend-lint:
-    argv: [./backend/make.sh, lint]
-  checks.backend-tests:
-    argv: [./backend/make.sh, test]
+    argv: [mise, run, "backend:lint"]
+  checks.backend-test:
+    argv: [mise, run, "backend:test", --junitxml=test-results/junit.xml]
+    report: backend/test-results/junit.xml
   checks.frontend-lint:
-    argv: [./frontend/make.sh, lint]
-  checks.frontend-tests:
-    argv: [./frontend/make.sh, test]
+    argv: [mise, run, "frontend:lint"]
+  checks.frontend-test:
+    argv: [mise, run, "frontend:test"]
+    report: frontend/test-results/junit.xml
   checks.frontend-build:
-    argv: [./frontend/make.sh, build]
+    argv: [mise, run, "frontend:build"]
   checks.api-client:
-    argv: [mise, run, backend:generate-client, --check]
-  checks.browser-lint:
-    argv: [./e2e_tests/make.sh, lint]
-  checks.browser:
-    argv: [./e2e_tests/make.sh, test_e2e]
+    argv: [mise, run, "backend:generate-client", --check]
+  checks.e2e-lint:
+    argv: [mise, run, "e2e:lint"]
+  checks.e2e:
+    argv: [mise, run, "e2e:test"]
+    report: e2e_tests/test-results/junit.xml
+  # checks.e2e runs this suite too, but a check has one report. This one lets
+  # consent scenarios be proven as well.
+  checks.e2e-privacy:
+    argv: [mise, run, "e2e:privacy"]
+    report: e2e_tests/privacy-test-results/junit.xml

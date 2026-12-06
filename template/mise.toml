@@ -48,6 +48,10 @@ run = "./make.sh k3s_upgrade --environment production"
 [tools]
 node = "24"
 
+[tasks."e2e:lint"]
+dir = "e2e_tests"
+run = "./make.sh lint"
+
 [tasks."e2e:test"]
 dir = "e2e_tests"
 run = "./make.sh test_e2e"
@@ -67,6 +71,10 @@ run = "./make.sh lint"
 [tasks."frontend:test"]
 dir = "frontend"
 run = "./make.sh test"
+
+[tasks."frontend:build"]
+dir = "frontend"
+run = "./make.sh build"
 
 [tasks."auth:up"]
 dir = "oauth2-proxy"
