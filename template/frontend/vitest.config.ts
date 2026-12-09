@@ -11,6 +11,7 @@ export default mergeConfig(
       // (docs/architecture/0001); Vitest stays ready for frontend tests that
       // need no browser and no stubbed network.
       passWithNoTests: true,
+      reporters: ['default', ['junit', { outputFile: 'test-results/junit.xml' }]],
       exclude: [...configDefaults.exclude],
       root: fileURLToPath(new URL('./', import.meta.url))
     }

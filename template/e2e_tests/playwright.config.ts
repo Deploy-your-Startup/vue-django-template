@@ -22,6 +22,7 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
+  reporter: [["list"], ["junit", { outputFile: "test-results/junit.xml" }]],
   timeout: 30000,
   expect: { timeout: 10000 },
   use: {

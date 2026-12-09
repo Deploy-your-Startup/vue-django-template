@@ -31,3 +31,12 @@ Each Compose shard owns its database and reports. Run `./make.sh ci_e2e` in that
 image with `SHARD_INDEX` and `SHARD_TOTAL`; the shared workflow collects `/reports`.
 Integration coverage and per-shard browser coverage remain separate artifacts.
 Backend integration tests use two workers; set `TEST_WORKERS=0` to debug serially.
+
+## Test reports
+
+Playwright and Vitest write `test-results/junit.xml` in their service on every
+run. For pytest, ask for it with `mise run backend:test --junitxml=test-results/junit.xml`.
+The Startup Factory reads these files as proof for the scenarios of a brief
+([ADR 0012](architecture/0012-startup-interface.md)). Tag a test with
+`[scenario:<id>]` in its title, or in pytest with
+`pytest.param(..., id="scenario:<id>")`.
