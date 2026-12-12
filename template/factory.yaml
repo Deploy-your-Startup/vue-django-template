@@ -1,0 +1,26 @@
+version: 1
+extends: hub
+workflows:
+  feature:
+    acceptance: plan
+    stations:
+      specify:
+        inputs: [product.context, testing.review-policy]
+      plan_review:
+        inputs: [testing.review-policy]
+      verify:
+        setup: [setup.backend, setup.frontend, setup.browser]
+        checks:
+          - checks.backend-lint
+          - checks.integration
+          - checks.frontend-lint
+          - checks.frontend
+          - checks.build
+          - checks.browser-lint
+          - checks.privacy
+          - checks.docs
+        step_seconds: 1800
+      review:
+        inputs: [product.context, testing.review-policy]
+      rework:
+        inputs: [testing.review-policy]

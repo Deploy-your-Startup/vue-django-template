@@ -28,6 +28,14 @@ updates application files.
 
 Source of truth for the product vision: [Deploy Your Startup](https://deploy-your-startup.com).
 
+## Startup Factory
+
+Each generated project declares its available commands and resources in
+[startup-interface.yaml](template/startup-interface.yaml). Configure individual
+Hub stations in [factory.yaml](template/factory.yaml). Copier preserves both
+files on update. See [ADR 0012](template/docs/architecture/0012-startup-factory.md)
+for worker requirements and acceptance.
+
 ## Shared clusters
 
 Use a compatible Startup CLI and shared deployment release to bootstrap a
