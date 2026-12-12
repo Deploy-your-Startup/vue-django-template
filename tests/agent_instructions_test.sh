@@ -43,16 +43,61 @@ with tempfile.TemporaryDirectory() as temporary:
     assert "# instructions-check product" in product_path.read_text()
     product_path.write_text(product_path.read_text().replace(
         "Describe the product in two or three sentences, from the user's side.", "Friends draw a game."))
+
+    # GIVEN a generated project, WHEN inspecting the feature workflow,
+    # THEN each resource exists and every check is explicitly selected.
+    import yaml
+    interface_path = project / "startup-interface.yaml"
+    factory_path = project / "factory.yaml"
+    interface = yaml.safe_load(interface_path.read_text())
+    factory = yaml.safe_load(factory_path.read_text())
+    assert interface["version"] == factory["version"] == 1
+    assert factory["extends"] == "hub"
+    feature = factory["workflows"]["feature"]
+    assert feature["acceptance"] == "plan"
+    stations = feature["stations"]
+    resources = interface["resources"]
+    assert {key for station in stations.values() for key in station.get("inputs", [])} == set(resources)
+    for resource in resources.values():
+        assert (project / resource["path"]).read_text().strip()
+    actions = interface["actions"]
+    verify = stations["verify"]
+    assert verify["setup"] == ["setup.backend", "setup.frontend", "setup.browser"]
+    assert verify["checks"] == [
+        "checks.backend-lint",
+        "checks.integration",
+        "checks.frontend-lint",
+        "checks.frontend",
+        "checks.build",
+        "checks.browser-lint",
+        "checks.privacy",
+        "checks.docs",
+    ]
+    assert set(verify["setup"] + verify["checks"]) == set(actions)
+    for action in actions.values():
+        assert action["argv"] and all(isinstance(arg, str) and arg for arg in action["argv"])
+    integration = actions["checks.integration"]
+    assert integration["argv"][:2] == ["pg_virtualenv", "-t"]
+    assert integration["report"] == "backend/coverage/factory.xml"
+    assert "--junitxml=coverage/factory.xml" in integration["argv"][-1]
+    assert actions["checks.privacy"]["argv"][-2:] == ["./e2e_tests/make.sh", "test_privacy"]
+
+    # Owners can tune either contract independently of future template releases.
+    interface["resources"]["owner.context"] = {"path": "README.md"}
+    feature["acceptance"] = "local"
+    interface_path.write_text(yaml.safe_dump(interface))
+    factory_path.write_text(yaml.safe_dump(factory))
     copier.run_copy(str(source), str(project), defaults=True, quiet=True, overwrite=True,
                     data={"project_name": "instructions-check",
                           "base_domain": "example.com", "github_username": "example"})
     assert json.loads(policy_path.read_text())["operatorName"] == "Example Operator"
     assert "Friends draw a game." in product_path.read_text()
+    assert yaml.safe_load(interface_path.read_text()) == interface
+    assert yaml.safe_load(factory_path.read_text()) == factory
     assert "docs/product.md" in (project / "AGENTS.md").read_text()
     assert (project / "docs/privacy.md").is_file()
 
     # GIVEN a rendered workflow, WHEN PRs are refreshed, THEN only that PR may cancel.
-    import yaml
     for workflow_path in (project / ".github/workflows").glob("*.yml"):
         workflow = yaml.safe_load(workflow_path.read_text())
         events = workflow.get("on", workflow.get(True, {}))
