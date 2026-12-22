@@ -6,6 +6,8 @@ export const backendPort = Number(
 export const frontendPort = Number(process.env.E2E_FRONTEND_PORT || 8081);
 export const proxyPort = Number(process.env.E2E_AUTH_PROXY_PORT || 4188);
 export const oidcPort = Number(process.env.E2E_OIDC_PORT || 8098);
+// First of three ports for the consent, draft and off policy states.
+export const privacyPort = Number(process.env.E2E_PRIVACY_PORT || 8186);
 export const databaseName = (
   process.env.E2E_DB_NAME ||
   `${basename(fileURLToPath(new URL("../../", import.meta.url)))}_e2e`

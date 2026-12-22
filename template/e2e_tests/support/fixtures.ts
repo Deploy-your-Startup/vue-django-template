@@ -1,7 +1,7 @@
 import { test as base } from "@playwright/test";
 import { backendPort, frontendPort, proxyPort, oidcPort } from "./config";
 import { measureFrontend } from "./coverage";
-import { seed } from "./seed";
+import { READ_ONLY_PROJECT, resetDatabase, stopResetter } from "./seed";
 
 const origins = process.env.E2E_BASE_URL
   ? [new URL(process.env.E2E_BASE_URL).origin]
@@ -10,10 +10,18 @@ const origins = process.env.E2E_BASE_URL
       `http://127.0.0.1:${port}`,
     ]);
 
-export const test = base.extend<{ cleanDatabase: void }>({
-  cleanDatabase: [
+export const test = base.extend<{ cleanDatabase: void }, { resetter: void }>({
+  resetter: [
     async ({}, use) => {
-      if (!process.env.E2E_BASE_URL) seed({ flush: true, create: [] });
+      await use();
+      stopResetter();
+    },
+    { scope: "worker", auto: true },
+  ],
+  cleanDatabase: [
+    async ({}, use, info) => {
+      if (!process.env.E2E_BASE_URL && info.project.name !== READ_ONLY_PROJECT)
+        await resetDatabase();
       await use();
     },
     { auto: true },

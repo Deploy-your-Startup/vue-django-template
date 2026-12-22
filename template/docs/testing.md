@@ -31,3 +31,21 @@ Each Compose shard owns its database and reports. Run `./make.sh ci_e2e` in that
 image with `SHARD_INDEX` and `SHARD_TOTAL`; the shared workflow collects `/reports`.
 Integration coverage and per-shard browser coverage remain separate artifacts.
 Backend integration tests use two workers; set `TEST_WORKERS=0` to debug serially.
+
+## Local browser runs
+
+`mise run e2e:test` starts all servers at the same time and runs the browser tests
+in parallel. Only the specs that share the database run one after another: a new
+spec in `e2e_tests/tests/` is serial unless `readOnlySpecs` in
+`e2e_tests/support/project.config.ts` lists it. `mise run e2e:privacy` runs only the
+consent and legal scenarios, without Docker.
+
+Every frontend is served from a disposable copy with its own `config.js` and Vite
+cache, so a run can sit next to `mise run dev`. Two complete runs at once, for
+example from two worktrees, need separate ports: `E2E_FRONTEND_PORT`,
+`E2E_BACKEND_PORT`, `E2E_AUTH_PROXY_PORT`, `E2E_OIDC_PORT`, `E2E_DB_PORT` and
+`E2E_PRIVACY_PORT` (the first of three). A run stops with a message when a port is
+taken; it never adopts a foreign server.
+
+`--workers=<n>` overrides the default of half the CPU cores. The container run
+(`CI=true`) keeps one worker, because it renders without a GPU.
