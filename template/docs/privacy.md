@@ -41,7 +41,7 @@ when purposes or consent-relevant processing change.
 frontend copies, with synthetic public operator data. Only the external Umami
 service is replaced by a local script/collector boundary. Cases cover initial
 blocking, rejection and persistence, acceptance and persistence, withdrawal,
-Do Not Track, public legal links, disabled analytics and unreviewed policies.
+Do Not Track, missing Umami configuration, public legal links, disabled analytics and unreviewed policies.
 The normal full-stack E2E suite retains application/funnel checks.
 
 Remaining checks: actual deployed Umami collection/retention and provider
