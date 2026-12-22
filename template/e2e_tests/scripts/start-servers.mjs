@@ -33,7 +33,9 @@ let isStopping = false
 const pending = new Set(servers.map(({ url }) => url))
 const children = servers.map(({ command, env }) => {
   const child = spawn(command, { shell: true, stdio: 'inherit', env: { ...process.env, ...env } })
-  child.on('exit', code => {
+  child.on('exit', async code => {
+    // At a normal end the servers may exit before this process handles the same signal.
+    await new Promise(done => setTimeout(done, 200))
     if (isStopping) return
     console.error(`"${command}" stopped unexpectedly with exit code ${code}.`)
     stop(1)
@@ -46,7 +48,11 @@ async function stop(code) {
   isStopping = true
   if (pending.size) console.error(`Not ready yet: ${[...pending].join(', ')}`)
   const running = children.filter(child => child.exitCode === null && child.signalCode === null)
-  await Promise.all(running.map(child => new Promise(done => { child.on('exit', done); child.kill('SIGTERM') })))
+  const stopped = Promise.all(running.map(child => new Promise(done => child.on('exit', done))))
+  // Playwright makes this process a group leader. Signal the group: a shell does not
+  // pass SIGTERM on to the server it started.
+  process.kill(-process.pid, 'SIGTERM')
+  await stopped
   process.exit(code)
 }
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => stop(0))
