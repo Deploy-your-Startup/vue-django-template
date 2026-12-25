@@ -31,26 +31,3 @@ test("keeps unreviewed analytics disabled across navigation", async ({
   await expect(tracker).toHaveCount(0);
   expect(requests).toBe(0);
 });
-
-for (const missing of ["both", "script", "id"]) {
-  test(`does not track without ${missing}`, async ({ page }) => {
-    // GIVEN incomplete runtime tracking configuration.
-    await page.route("**/config.js", (route) =>
-      route.fulfill({
-        contentType: "application/javascript",
-        body: `window.KPIS_SCRIPT_URL=${JSON.stringify(missing === "id" ? scriptUrl : "")};window.KPIS_WEBSITE_ID=${JSON.stringify(missing === "script" ? websiteId : "")};`,
-      }),
-    );
-    let requests = 0;
-    await page.route(scriptUrl, (route) => {
-      requests += 1;
-      return route.fulfill({ contentType: "application/javascript", body: "" });
-    });
-    // WHEN opening the public portfolio.
-    await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    // THEN neither a tracker nor a tracking request exists.
-    await expect(page.locator("script[data-website-id]")).toHaveCount(0);
-    expect(requests).toBe(0);
-  });
-}

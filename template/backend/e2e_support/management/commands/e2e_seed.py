@@ -60,7 +60,7 @@ def resolve(value, created_by_name: dict):
 
 
 class Command(BaseCommand):
-    help = "Seed the database for an end-to-end test run (reads a JSON plan on stdin)"
+    help = "Seed the database for an end-to-end test run (one JSON plan per stdin line)"
 
     def handle(self, *args, **options):
         # Belt and braces: the app is not installed in production, but if someone
@@ -68,11 +68,15 @@ class Command(BaseCommand):
         if os.getenv("PRODUCTION"):
             raise CommandError("e2e_seed refuses to run with PRODUCTION set")
 
-        try:
-            plan = json.load(sys.stdin)
-        except json.JSONDecodeError as error:
-            raise CommandError(f"seed plan is not valid JSON: {error}") from error
+        for line in sys.stdin:
+            try:
+                plan = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise CommandError(f"seed plan is not valid JSON: {error}") from error
+            self.stdout.write(json.dumps(self.apply(plan)))
+            self.stdout.flush()
 
+    def apply(self, plan: dict) -> dict:
         if plan.get("flush"):
             # Every test starts on empty tables - the same guarantee the backend
             # tests run under.
@@ -94,14 +98,10 @@ class Command(BaseCommand):
                 created_by_name[item["name"]] = objects
             created.append([serialize(obj) for obj in objects])
 
-        self.stdout.write(
-            json.dumps(
-                {
-                    "created": created,
-                    "named": {
-                        name: [serialize(obj) for obj in objects]
-                        for name, objects in created_by_name.items()
-                    },
-                }
-            )
-        )
+        return {
+            "created": created,
+            "named": {
+                name: [serialize(obj) for obj in objects]
+                for name, objects in created_by_name.items()
+            },
+        }

@@ -17,8 +17,9 @@ services:
 §§% else %§§
       - db-data:/var/lib/postgresql/data
 §§% endif %§§
+    # Over TCP: the temporary server of a first start only listens on the socket.
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-§§deploy_your_startup.project_name§§_backend}']
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-§§deploy_your_startup.project_name§§_backend}']
       interval: 1s
       timeout: 5s
       retries: 60
